@@ -10,6 +10,7 @@ const CONFIG = {
   clientId: 'qZpFLBzmwoPj0e9A',                                   // OAuth 2.0 credentials item's Client ID
   serviceItemId: 'e9d4a89fa9354f19816e800f9825cf59', // CT_COG_MS4 hosted feature layer
   batchServiceName: 'CT_COG_MS4_Import_Batches',
+  templateServiceName: 'CT_COG_MS4_Import_Templates',
   staffGroupId: 'eb311753168148749c32ed06d65ec11f',  // "CT COG" staff group
   gdalPath: 'https://cdn.jsdelivr.net/npm/gdal3.js@2.8.1/dist/package',
 };
@@ -21,8 +22,9 @@ const CT = {xmin: 680000, xmax: 1320000, ymin: 500000, ymax: 1000000}; // Connec
 const SRS_CHOICES = [['EPSG:4326','Latitude / longitude (WGS84)'],['EPSG:6434','CT State Plane, feet (NAD83 2011)'],['EPSG:2234','CT State Plane, feet (NAD83)'],['EPSG:6433','CT State Plane, meters (NAD83 2011)'],['EPSG:3857','Web Mercator']];
 const ASSET_LAYERS = ['Outfalls','Inlets','Manholes','ClosedConveyances','Culverts','OpenConveyances','HeadwallsEndwalls','OtherDrainage','Interconnections','BlindTies','VirtualDrainLines','BMPs','CatchmentAreas','PriorityAreas','SepticBacteriaSourceAreas','MS4Boundary'];
 const TITLES = {Inlets:'Catch Basins (Inlets)',ClosedConveyances:'Pipes (Closed Conveyances)',OpenConveyances:'Open Channels',OtherDrainage:'Other Drainage Structures',HeadwallsEndwalls:'Headwalls / Endwalls',SSOs:'Sanitary Sewer Overflows',BMPs:'BMPs',MS4Boundary:'MS4 Boundary',IDDEInvestigations:'IDDE Investigations'};
-const KEYWORDS = {Outfalls:['outfall','outfalls','of'],Inlets:['catch','catchbasin','catchbasins','cb','cbs','inlet','inlets'],Manholes:['manhole','manholes','mh'],ClosedConveyances:['pipe','pipes','storm','stormline','conveyance','main','mains','sewer'],Culverts:['culvert','culverts'],OpenConveyances:['swale','ditch','channel','channels'],HeadwallsEndwalls:['headwall','endwall','headwalls','endwalls','hw'],BMPs:['bmp','bmps','pond','basin','basins','raingarden'],CatchmentAreas:['catchment','catchments','drainagearea'],OtherDrainage:['structure','structures'],MunicipalFacilities:['facility','facilities'],ConstructionSites:['construction'],IllicitDischarges:['illicit','idde'],SweepingRoutes:['sweeping','sweep']};
-const SYN = {Municipality:['town','municipality','muni','city','townname'],LocalRoadName:['street','road','streetname','roadname','st','stname'],YearInstalled:['yrinst','yearinst','installyear','yearinstalled','yearbuilt','instyear','yrbuilt','installed'],Comments:['notes','note','remarks','comment','comments'],Material:['mat','matl','material','pipematerial','pipemat'],RiserStructureMaterial:['mat','matl','material','structurematerial'],Diameter:['dia','diam','diameter','size','pipesize','diain','pipedia','diameterin'],DiameterIn:['dia','diam','diameter','size','pipesize','diain','pipedia'],ElevationIn:['invin','invertin','inletinvert','upinv','upstreaminvert','inv1'],ElevationOut:['invout','invertout','outletinvert','dninv','downstreaminvert','inv2'],Sump:['sump','sumpft','sumpdepth'],InletType:['type','cbtype','inlettype','structuretype'],TypeOfManhole:['type','mhtype'],OutfallType:['type','outfalltype'],OutfallShape:['shape','pipeshape'],ConveyanceType:['type','shape','pipeshape'],ReceivingWaterbody:['receiving','receivingwater','receivingwaterbody','waterbody','dischargesto'],FieldVerified:['verified','fieldverified'],InspectionDate:['date','inspdate','inspectiondate','dateinspected'],InspectedBy:['inspector','inspectedby','by','inspby'],OverallCondition:['condition','overallcondition','rating'],SedimentLevelInSump:['sediment','sedimentlevel'],DataSource:['source','datasource'],Latitude:['lat','latitude'],Longitude:['lon','long','lng','longitude'],Address:['address','addr','location'],FacilityName:['name','facilityname'],ProjectName:['name','projectname'],Length:['length','len','lengthft','shapelen']};
+const KEYWORDS = {Outfalls:['outfall','outfalls'],Inlets:['catch','catchbasin','catchbasins','cb','cbs','inlet','inlets'],Manholes:['manhole','manholes','mh'],ClosedConveyances:['pipe','pipes','storm','stormline','conveyance','main','mains','sewer'],Culverts:['culvert','culverts'],OpenConveyances:['swale','ditch','channel','channels'],HeadwallsEndwalls:['headwall','endwall','headwalls','endwalls','hw'],BMPs:['bmp','bmps','pond','ponds','basin','basins','detention','retention','bioretention','raingarden','infiltration'],CatchmentAreas:['catchment','catchments','drainagearea'],MunicipalFacilities:['facility','facilities'],Interconnections:['interconnection','interconnections','inflow','inflows','outflow','private','house','residence','residential','driveway','roof','gutter'],OtherDrainage:['structure','structures','drainage','outlet','weir','orifice','spreader','gate'],ConstructionSites:['construction'],IllicitDischarges:['illicit','idde'],SweepingRoutes:['sweeping','sweep']};
+const ROUTE_DEFAULTS = {Interconnections: {EnteringFrom: 'Private'}}; // property inflows found in field surveys come from private land
+const SYN = {Municipality:['town','municipality','muni','city','townname'],LocalRoadName:['street','road','streetname','roadname','st','stname'],YearInstalled:['yrinst','yearinst','installyear','yearinstalled','yearbuilt','instyear','yrbuilt','installed','yeardevel','yeardeveloped'],Comments:['notes','note','remarks','comment','comments'],Material:['mat','matl','material','pipematerial','pipemat'],RiserStructureMaterial:['mat','matl','material','structurematerial'],Diameter:['dia','diam','diameter','size','pipesize','diain','pipedia','diameterin'],DiameterIn:['dia','diam','diameter','size','pipesize','diain','pipedia'],ElevationIn:['invin','invertin','inletinvert','upinv','upstreaminvert','inv1'],ElevationOut:['invout','invertout','outletinvert','dninv','downstreaminvert','inv2'],Sump:['sump','sumpft','sumpdepth'],InletType:['type','cbtype','inlettype','structuretype'],TypeOfManhole:['type','mhtype'],OutfallType:['type','outfalltype','endstyle','endtype'],OwnedBy:['owner','ownedby','ownership'],MaintainedBy:['ownertom','maintainedby','maintby','maintenance'],OutfallShape:['shape','pipeshape'],ConveyanceType:['type','shape','pipeshape'],ReceivingWaterbody:['recwater','recwaters','receiving','receivingwater','receivingwaterbody','waterbody','dischargesto'],FieldVerified:['verified','fieldverified'],InspectionDate:['date','inspdate','inspectiondate','dateinspected'],InspectedBy:['inspector','inspectedby','by','inspby'],OverallCondition:['condition','overallcondition','rating'],SedimentLevelInSump:['sediment','sedimentlevel'],DataSource:['source','datasource'],Latitude:['lat','latitude'],Longitude:['lon','long','lng','longitude'],Address:['address','addr','location'],FacilityName:['name','facilityname'],ProjectName:['name','projectname'],Length:['length','len','lengthft','shapelen']};
 
 /* ---------- small helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -130,7 +132,7 @@ async function applyEdits(layerUrl, edits, onProgress){
 }
 
 /* ---------- MS4 schema (read live, so new fields just work) ---------- */
-let S = null, me = null, batchUrl = null, isApprover = false;
+let S = null, me = null, batchUrl = null, tplUrl = null, isApprover = false;
 const SYS = /^(OBJECTID|GlobalID|created_user|created_date|last_edited_user|last_edited_date|Shape__\w+|Creator|CreationDate|Editor|EditDate)$/i;
 async function loadSchema(){
   const [item, self, portal] = await Promise.all([
@@ -156,9 +158,9 @@ async function loadSchema(){
   }
   S = {svc, item, orgId: portal.id, layers, towns: all.flatMap(l => l.fields).find(f => f.name === 'Municipality' && f.domain)?.domain.codedValues.map(c => c.code) || []};
 }
-async function findBatchTable(){
-  const r = await api(`${CONFIG.portal}/sharing/rest/search`, {q: `title:"${CONFIG.batchServiceName}" AND type:"Feature Service" AND orgid:${S.orgId}`, num: 10});
-  const it = r.results.find(i => i.title === CONFIG.batchServiceName);
+async function findTable(name){
+  const r = await api(`${CONFIG.portal}/sharing/rest/search`, {q: `title:"${name}" AND type:"Feature Service" AND orgid:${S.orgId}`, num: 10});
+  const it = r.results.find(i => i.title === name);
   return it ? it.url.replace(/\/$/, '') + '/0' : null;
 }
 
@@ -175,13 +177,17 @@ const BATCH_TABLE = {
     BF('AppliedCount', 'Integer'), BF('FailedCount', 'Integer'),
     BF('Creator', 'String', {length: 128, editable: false}), BF('CreationDate', 'Date', {length: 8, editable: false}), BF('Editor', 'String', {length: 128, editable: false}), BF('EditDate', 'Date', {length: 8, editable: false})]
 };
-async function createBatchTable(){
+const TRACK = [BF('Creator', 'String', {length: 128, editable: false}), BF('CreationDate', 'Date', {length: 8, editable: false}), BF('Editor', 'String', {length: 128, editable: false}), BF('EditDate', 'Date', {length: 8, editable: false})];
+const TEMPLATE_TABLE = {...BATCH_TABLE, name: 'ImportTemplates', displayField: 'Name', hasAttachments: false,
+  fields: [...BATCH_TABLE.fields.slice(0, 2), BF('Name', 'String', {length: 100}), BF('Consultant', 'String', {length: 100}), BF('TargetLayer', 'String', {length: 60}), BF('TargetLayerId', 'SmallInteger'),
+    BF('Columns', 'String', {length: 8000}), BF('Template', 'String', {length: 200000}), BF('SavedBy', 'String', {length: 100}), ...TRACK]};
+async function createTable(name, def, othersCanRead){
   const base = `${CONFIG.portal}/sharing/rest/content/users/${me.username}`;
-  const cs = await api(base + '/createService', {outputType: 'featureService', createParameters: {name: CONFIG.batchServiceName, serviceDescription: 'Staging for MS4 data imports awaiting review', hasStaticData: false, maxRecordCount: 2000, supportedQueryFormats: 'JSON', capabilities: 'Create,Query,Update,Editing', spatialReference: {wkid: SR}, units: 'esriFeet', xssPreventionInfo: {xssPreventionEnabled: true, xssPreventionRule: 'InputOnly', xssInputRule: 'rejectInvalid'}}});
+  const cs = await api(base + '/createService', {outputType: 'featureService', createParameters: {name, serviceDescription: othersCanRead ? 'Shared field-matching templates for MS4 data imports' : 'Staging for MS4 data imports awaiting review', hasStaticData: false, maxRecordCount: 2000, supportedQueryFormats: 'JSON', capabilities: othersCanRead ? 'Create,Query,Update,Delete,Editing' : 'Create,Query,Update,Editing', spatialReference: {wkid: SR}, units: 'esriFeet', xssPreventionInfo: {xssPreventionEnabled: true, xssPreventionRule: 'InputOnly', xssInputRule: 'rejectInvalid'}}});
   const admin = cs.serviceurl.replace('/rest/services/', '/rest/admin/services/');
-  await api(admin + '/addToDefinition', {addToDefinition: {tables: [BATCH_TABLE]}});
-  // staff see and edit only their own uploads; owner and admins see all
-  await api(admin + '/updateDefinition', {updateDefinition: {editorTrackingInfo: {enableEditorTracking: true, enableOwnershipAccessControl: true, allowOthersToQuery: false, allowOthersToUpdate: false, allowOthersToDelete: false, allowAnonymousToQuery: false, allowAnonymousToUpdate: false, allowAnonymousToDelete: false}}});
+  await api(admin + '/addToDefinition', {addToDefinition: {tables: [def]}});
+  // batches: staff see only their own uploads. templates: everyone reads, only the author changes. Owner and admins see all.
+  await api(admin + '/updateDefinition', {updateDefinition: {editorTrackingInfo: {enableEditorTracking: true, enableOwnershipAccessControl: true, allowOthersToQuery: !!othersCanRead, allowOthersToUpdate: false, allowOthersToDelete: false, allowAnonymousToQuery: false, allowAnonymousToUpdate: false, allowAnonymousToDelete: false}}});
   await api(`${base}/items/${cs.itemId}/share`, {groups: CONFIG.staffGroupId, everyone: false, org: false});
   return cs.serviceurl.replace(/\/$/, '') + '/0';
 }
@@ -282,7 +288,7 @@ function autoMap(L, cols){
     for (const c of cols) {
       const n = norm(c);
       let s = names.includes(n) ? 1 : Math.max(...names.map(x => dice(x, n)));
-      if (f.name === L.idField && L.kind !== 'child' && /(^|[^a-z])(id|no|num|number|assetid|facilityid)$/i.test(c.replace(/_/g, ' '))) s = Math.max(s, 0.85);
+      if (f.name === L.idField && L.kind !== 'child' && !W.numCols?.has(c) && /(^|[^a-z])(id|no|num|number|assetid|facilityid)$/i.test(c.replace(/_/g, ' '))) s = Math.max(s, 0.85);
       if (s >= 0.8) cand.push({f: f.name, c, s: s + (names[0] === n ? 0.01 : 0)});
     }
   }
@@ -292,11 +298,11 @@ function autoMap(L, cols){
 }
 function geomOk(esriType, gjType){
   if (!gjType) return false;
-  return {esriGeometryPoint: /Point/, esriGeometryPolyline: /LineString/, esriGeometryPolygon: /Polygon/}[esriType]?.test(gjType);
+  return {esriGeometryPoint: /Point/, esriGeometryPolyline: /LineString/, esriGeometryPolygon: /Polygon|^Point$/}[esriType]?.test(gjType);
 }
 function scoreTarget(L, src){
   let s = 0;
-  if (L.geom) { if (!src.hasGeom && !src.xy) return -1; if (src.hasGeom && !geomOk(L.geom, src.gtype)) return -1; s += 2; }
+  if (L.geom) { if (!src.hasGeom && !src.xy) return -1; if (src.hasGeom && !geomOk(L.geom, src.gtype)) return -1; s += L.geom === 'esriGeometryPolygon' && /Point/.test(src.gtype || 'Point') ? -3 : 2; }
   else if (src.hasGeom) s -= 3;
   s += Object.keys(autoMap(L, src.cols)).length;
   const kw = words((src.file + ' ' + src.name).replace(/_/g, ' '));
@@ -317,6 +323,7 @@ function resolveValue(v, dom){ // returns a domain code, or undefined when unsur
   const yn = YN[s.toLowerCase()];
   if (yn && (r = one(cv.filter(c => String(c.name).trim().toLowerCase() === yn))) !== undefined) return r;
   if ((r = one(cv.filter(c => norm((/\(([^)]+)\)/.exec(c.name) || [])[1]) === n))) !== undefined) return r; // "RCP" -> "Reinforced Concrete (RCP)"
+  if (n.length >= 2 && (r = one(cv.filter(c => words(c.name).map(w => w[0]).join('') === n))) !== undefined) return r; // initials
   const sw = words(s); if (!sw.length) return undefined;
   const m = cv.map(c => ({c, w: words(c.name)})).filter(x => sw.every(w => x.w.includes(w)));
   if (!m.length) return undefined;
@@ -328,14 +335,16 @@ function resolveValue(v, dom){ // returns a domain code, or undefined when unsur
 const INT = {esriFieldTypeSmallInteger: [-32768, 32767], esriFieldTypeInteger: [-2147483648, 2147483647]};
 function parseDate(v){
   if (v instanceof Date) return v.getTime();
-  const s = String(v).trim(); let m;
+  const s = String(v).trim().replace(/\.0+$/, ''); let m;
+  if (/^\d{4}$/.test(s)) return new Date(+s, 0, 1).getTime();
+  if (/^\d{1,3}$/.test(s)) return NaN;
   if (/^\d{5}(\.\d+)?$/.test(s)) { const n = +s; if (n > 20000 && n < 80000) { const d = new Date(Math.round((n - 25569) * 864e5)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); } }
   if ((m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s))) return new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
   if ((m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s))) { let y = +m[3]; if (y < 100) y += y < 50 ? 2000 : 1900; return new Date(y, m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0)).getTime(); }
   const t = Date.parse(s); return isNaN(t) ? NaN : t;
 }
 function coerce(f, raw, vmap, note){
-  if (raw == null || String(raw).trim() === '') return null;
+  if (raw == null || String(raw).trim() === '' || f.type === 'esriFieldTypeDate' && /^0(\.0+)?$/.test(String(raw).trim())) return null;
   const s = String(raw).trim();
   if (f.domain?.type === 'codedValue') {
     const c = vmap?.[s] !== undefined ? vmap[s] : resolveValue(s, f.domain);
@@ -364,8 +373,26 @@ function orientRings(rings){ // Esri: outer rings clockwise, holes counterclockw
   const area = r => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + (p[0] * q[1] - q[0] * p[1]); }, 0) / 2;
   return rings.map((r, i) => (i === 0) === (area(r) > 0) ? [...r].reverse() : r);
 }
-function toEsri(g, L){
+// shortcut: a point becomes a W x H ft rectangle; good enough to place a BMP until someone traces its outline
+const UNIT = u => /^(in|inch|inches|")$/i.test(u || '') ? 1 / 12 : /^(m|meter|meters|metre|metres)$/i.test(u || '') ? 3.28084 : 1;
+function parseDims(props){
+  for (const v of Object.values(props || {})) {
+    if (typeof v !== 'string') continue;
+    let m = /(\d+(?:\.\d+)?)\s*(ft|feet|foot|'|in|inch|inches|"|m|meters?)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(ft|feet|foot|'|in|inch|inches|"|m|meters?)?/i.exec(v);
+    if (m) { const u2 = m[4] || m[2]; return [+m[1] * UNIT(m[2] || u2), +m[3] * UNIT(u2)]; }
+    if ((m = /(\d+(?:\.\d+)?)\s*(ft|feet|foot|')(?![a-z])/i.exec(v))) return [+m[1], +m[1]];
+  }
+  return null;
+}
+function toEsri(g, L, props){
   if (!g) return {err: 'has no location'};
+  if (L.geom === 'esriGeometryPolygon' && g.type === 'Point') {
+    const d = parseDims(props), [w, h] = (d || [20, 20]).map(x => Math.max(1, Math.min(2000, x))), [x, y] = g.coordinates;
+    g = {type: 'Polygon', coordinates: [[[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2], [x - w / 2, y - h / 2]]]};
+    const r = toEsri(g, L);
+    if (r.geom) { r.approx = `Approximate outline drawn from a point (${+w.toFixed(1)} x ${+h.toFixed(1)} ft${d ? ', from the size in the data' : ''})`; r.warn = r.approx.toLowerCase(); }
+    return r;
+  }
   const t = g.type, c = g.coordinates;
   if (!geomOk(L.geom, t)) return {err: `is a ${t}, but ${titleOf(L)} needs ${L.geom.replace('esriGeometry', '').toLowerCase()}s`};
   let out, warn;
@@ -400,54 +427,148 @@ async function onFiles(files){
   } catch (e) { msg('readMsg', 'err', esc(e.message)); }
 }
 
+async function loadSource(src){
+  let feats = await toGeoJSON(src, src.hasGeom && src.hasCrs ? ['-t_srs', 'EPSG:' + SR] : []);
+  src.guess = null;
+  if (src.hasGeom && !src.hasCrs) { const c = firstXY(feats.find(f => f.geometry)?.geometry); src.guess = c && guessSrs(c[0], c[1]); }
+  W.src = src; W.allRaw = feats;
+  W.cols = [...new Set(feats.flatMap(f => Object.keys(f.properties || {})))];
+  W.numCols = new Set(W.cols.filter(c => feats.every(f => { const v = f.properties[c]; return v == null || v === '' || /^\d+(\.0+)?$/.test(String(v).trim()); })));
+  src.cols = W.cols; src.gtype = feats.find(f => f.geometry)?.geometry.type;
+  W.xy = null;
+  if (!src.hasGeom) {
+    const pick = re => W.cols.find(c => re.test(c.replace(/[_\s]/g, '')));
+    const x = pick(/^(x|lon|long|lng|longitude|easting|pointx|xcoord|gpslong\w*)$/i), y = pick(/^(y|lat|latitude|northing|pointy|ycoord|gpslat\w*)$/i);
+    if (x && y) { W.xy = {x, y}; src.xy = true; }
+  }
+  W.loaded = src;
+  W.split = detectSplit();
+}
+
+/* ---------- files that mix kinds of assets: split rows by a column ---------- */
+const canTake = L => L.geom ? (W.src.hasGeom ? geomOk(L.geom, W.src.gtype) : !!W.src.xy) : !W.src.hasGeom;
+const STRONG = new Set(['private', 'inflow', 'inflows']); // private-property inflows always go to Interconnections
+function guessLayer(v){
+  const w = words(String(v).replace(/_/g, ' '));
+  let best = null, bs = 0;
+  for (const L of S.layers) {
+    if (L.kind === 'child' || !canTake(L)) continue;
+    const s = (KEYWORDS[L.name] || []).filter(k => w.includes(k)).reduce((a, k) => a + (STRONG.has(k) ? 2 : 1), 0) + (L.geom === 'esriGeometryPoint' || !L.geom ? 0.1 : 0);
+    if (s >= 1 && s > bs) { best = L; bs = s; }
+  }
+  return best;
+}
+function splitPlan(col){
+  const counts = new Map();
+  for (const f of W.allRaw) { const v = String(f.properties[col] ?? '').trim(); counts.set(v, (counts.get(v) || 0) + 1); }
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([v, n]) => ({v, n, L: v ? guessLayer(v) : null}));
+}
+function detectSplit(){ // a text column whose values point at two or more MS4 layers
+  let best = null;
+  for (const c of W.cols) {
+    if (W.numCols.has(c)) continue;
+    const vals = new Set(W.allRaw.map(f => String(f.properties[c] ?? '').trim()));
+    if (vals.size < 2 || vals.size > 300) continue;
+    const plan = splitPlan(c), layers = new Set(plan.filter(x => x.L).map(x => x.L.id));
+    const covered = plan.reduce((a, x) => a + (x.L ? x.n : 0), 0);
+    if (layers.size >= 2 && (!best || covered > best.covered)) best = {col: c, covered};
+  }
+  return best?.col || null;
+}
+function renderSplit(){
+  const col = $('splitCol').value, opts = S.layers.filter(L => L.kind !== 'child' && canTake(L)).sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+  const prev = W.splitSel || {};
+  $('splitRows').innerHTML = splitPlan(col).map(x => {
+    const cur = prev[col + '|' + x.v] !== undefined ? prev[col + '|' + x.v] : x.L ? String(x.L.id) : '';
+    return `<tr class="${cur === '' ? 'unres' : ''}"><td>${esc(x.v || '(blank)')}</td><td>${x.n}</td><td><select data-sv="${esc(x.v)}"><option value="">(leave out)</option>${opts.map(L => `<option value="${L.id}" ${String(L.id) === cur ? 'selected' : ''}>${esc(titleOf(L))}${L.geom === 'esriGeometryPolygon' && W.src.gtype && /Point/.test(W.src.gtype) ? ' (approximate outline)' : ''}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+  splitSummary();
+}
+function splitSummary(){
+  const n = new Map();
+  for (const s of $('splitRows').querySelectorAll('select')) { const k = s.value; const c = +s.closest('tr').children[1].textContent; n.set(k, (n.get(k) || 0) + c); s.closest('tr').className = k ? '' : 'unres'; }
+  $('splitSum').textContent = [...n].filter(([k]) => k).map(([k, c]) => `${titleOf(S.layers.find(l => l.id === +k))}: ${c}`).join(' · ') + (n.get('') ? ` · left out: ${n.get('')}` : '');
+}
+function buildParts(){
+  const col = $('splitCol').value, sel = {};
+  for (const s of $('splitRows').querySelectorAll('select')) { sel[s.dataset.sv] = s.value; (W.splitSel ||= {})[col + '|' + s.dataset.sv] = s.value; }
+  const parts = new Map();
+  W.allRaw.forEach((f, i) => { const id = sel[String(f.properties[col] ?? '').trim()]; if (id) { if (!parts.has(id)) parts.set(id, []); parts.get(id).push(i); } });
+  return [...parts].map(([id, idx]) => ({L: S.layers.find(l => l.id === +id), idx, splitCol: col}));
+}
+
 async function toStep2(){
   const src = W.layers[+$('srcLayer').value || 0];
   $('to2').disabled = true;
-  msg('readMsg', 'info', '<span class="busy"></span>Converting…');
   try {
-    let feats = await toGeoJSON(src, src.hasGeom && src.hasCrs ? ['-t_srs', 'EPSG:' + SR] : []);
-    src.guess = null;
-    if (src.hasGeom && !src.hasCrs) {
-      const c = firstXY(feats.find(f => f.geometry)?.geometry);
-      src.guess = c && guessSrs(c[0], c[1]);
+    if (W.loaded !== src) {
+      msg('readMsg', 'info', '<span class="busy"></span>Converting…');
+      await loadSource(src);
+      msg('readMsg', '', '');
+      show('splitBox', !!W.split);
+      if (W.split) {
+        $('splitOn').checked = true;
+        $('splitCol').innerHTML = W.cols.filter(c => !W.numCols.has(c)).map(c => `<option>${esc(c)}</option>`).join('');
+        $('splitCol').value = W.split;
+        renderSplit();
+        $('to2').disabled = false;
+        return; // let the user check the split first
+      }
     }
-    W.src = src; W.raw = feats;
-    W.cols = [...new Set(feats.flatMap(f => Object.keys(f.properties || {})))];
-    src.cols = W.cols; src.gtype = feats.find(f => f.geometry)?.geometry.type;
-    // tables with coordinate columns
-    W.xy = null;
-    if (!src.hasGeom) {
-      const pick = re => W.cols.find(c => re.test(c.replace(/[_\s]/g, '')));
-      const x = pick(/^(x|lon|long|lng|longitude|easting|pointx|xcoord|gpslong\w*)$/i), y = pick(/^(y|lat|latitude|northing|pointy|ycoord|gpslat\w*)$/i);
-      if (x && y) { W.xy = {x, y}; src.xy = true; }
-    }
-    const opts = S.layers.map(L => ({L, s: scoreTarget(L, src)})).filter(o => o.s >= 0);
-    const groups = ['Mapping assets', 'Inspections', 'Program tracking'];
-    $('target').innerHTML = groups.map(g => `<optgroup label="${g}">` + opts.filter(o => o.L.group === g).sort((a, b) => titleOf(a.L).localeCompare(titleOf(b.L))).map(o => `<option value="${o.L.id}">${esc(titleOf(o.L))}</option>`).join('') + '</optgroup>').join('');
-    const best = opts.sort((a, b) => b.s - a.s)[0];
-    if (!best) throw new Error('No MS4 layer accepts this kind of data.');
-    $('target').value = best.L.id;
-    $('targetWhy').textContent = 'Picked automatically from the file name and columns. Change it if it’s wrong.';
-    const srsOpts = SRS_CHOICES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-    $('xySrs').innerHTML = $('geoSrs').innerHTML = srsOpts;
-    const colOpts = '<option value="">—</option>' + W.cols.map(c => `<option>${esc(c)}</option>`).join('');
-    $('xCol').innerHTML = $('yCol').innerHTML = colOpts;
-    if (W.xy) { $('xCol').value = W.xy.x; $('yCol').value = W.xy.y; }
-    const sample = W.xy && W.raw.find(f => f.properties[W.xy.x] && f.properties[W.xy.y]);
-    let g = sample && guessSrs(+sample.properties[W.xy.x], +sample.properties[W.xy.y]);
-    if (!g && sample && guessSrs(+sample.properties[W.xy.y], +sample.properties[W.xy.x])) { // columns swapped
-      $('xCol').value = W.xy.y; $('yCol').value = W.xy.x; g = guessSrs(+sample.properties[W.xy.y], +sample.properties[W.xy.x]);
-    }
-    $('xySrs').value = g || 'EPSG:4326';
-    $('geoSrs').value = src.guess || 'EPSG:6434';
-    msg('readMsg', '', '');
-    onTarget(true);
-    step(2);
+    W.parts = $('splitOn').checked && !$('splitBox').hidden ? buildParts() : [{L: null, idx: W.allRaw.map((_, i) => i)}];
+    if (!W.parts.length) throw new Error('Every row is set to “leave out”.');
+    W.part = 0;
+    startPart();
   } catch (e) { msg('readMsg', 'err', esc(e.message)); }
   $('to2').disabled = false;
 }
+function startPart(){
+  const part = W.parts[W.part], src = W.src;
+  W.raw = part.idx.map(i => W.allRaw[i]); W.rowNums = part.idx.map(i => i + 1);
+  const opts = S.layers.map(L => ({L, s: scoreTarget(L, src)})).filter(o => o.s >= 0 || o.L === part.L);
+  const groups = ['Mapping assets', 'Inspections', 'Program tracking'];
+  $('target').innerHTML = groups.map(g => `<optgroup label="${g}">` + opts.filter(o => o.L.group === g).sort((a, b) => titleOf(a.L).localeCompare(titleOf(b.L))).map(o => `<option value="${o.L.id}">${esc(titleOf(o.L))}</option>`).join('') + '</optgroup>').join('');
+  const best = part.L || opts.sort((a, b) => b.s - a.s)[0]?.L;
+  if (!best) throw new Error('No MS4 layer accepts this kind of data.');
+  $('target').value = best.id;
+  $('target').disabled = !!part.L;
+  $('targetWhy').textContent = part.L ? `Part ${W.part + 1} of ${W.parts.length}: ${W.raw.length} rows where “${part.splitCol}” points to this layer.` : 'Picked automatically from the file name and columns. Change it if it’s wrong.';
+  const srsOpts = SRS_CHOICES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('xySrs').innerHTML = $('geoSrs').innerHTML = srsOpts;
+  const colOpts = '<option value="">—</option>' + W.cols.map(c => `<option>${esc(c)}</option>`).join('');
+  $('xCol').innerHTML = $('yCol').innerHTML = colOpts;
+  if (W.xy) { $('xCol').value = W.xy.x; $('yCol').value = W.xy.y; }
+  const sample = W.xy && W.raw.find(f => f.properties[W.xy.x] && f.properties[W.xy.y]);
+  let g = sample && guessSrs(+sample.properties[W.xy.x], +sample.properties[W.xy.y]);
+  if (!g && sample && guessSrs(+sample.properties[W.xy.y], +sample.properties[W.xy.x])) { // columns swapped
+    $('xCol').value = W.xy.y; $('yCol').value = W.xy.x; g = guessSrs(+sample.properties[W.xy.y], +sample.properties[W.xy.x]);
+  }
+  $('xySrs').value = g || 'EPSG:4326';
+  $('geoSrs').value = src.guess || 'EPSG:6434';
+  onTarget();
+  step(2);
+}
 
-const tplKey = L => `ms4etl.tpl.${L.name}.${norm(W.cols.slice().sort().join('|'))}`;
+/* ---------- shared templates: one consultant's format, reused across towns ---------- */
+let TPL = null;
+async function templatesFor(L){
+  TPL ||= (await queryAll(tplUrl, {returnGeometry: false, outSR: undefined})).map(f => { try { return {...f.attributes, t: JSON.parse(f.attributes.Template)}; } catch { return null; } }).filter(Boolean);
+  const have = new Set(W.cols.map(norm));
+  return TPL.filter(t => t.TargetLayerId === L.id).map(t => {
+    const cols = JSON.parse(t.Columns || '[]');
+    return {...t, cols, hit: cols.filter(c => have.has(norm(c))).length};
+  }).filter(t => t.hit / Math.max(t.cols.length, 1) >= 0.6).sort((a, b) => b.hit / b.cols.length - a.hit / a.cols.length);
+}
+function applyTemplate(t){
+  const byNorm = new Map(W.cols.map(c => [norm(c), c]));
+  const col = c => c && byNorm.get(norm(c));
+  W.map = {};
+  for (const [k, m] of Object.entries(t.t.map)) if (m.col ? col(m.col) : m.value != null) W.map[k] = m.col ? {col: col(m.col)} : {value: m.value};
+  W.vmaps = structuredClone(t.t.vmaps || {});
+  if (t.t.parentCol && col(t.t.parentCol)) $('parentCol').value = col(t.t.parentCol);
+  if (t.t.xy && col(t.t.xy.x) && col(t.t.xy.y)) { $('xCol').value = col(t.t.xy.x); $('yCol').value = col(t.t.xy.y); $('xySrs').value = t.t.xy.srs; }
+  if (t.t.tol != null) $('tol').value = t.t.tol;
+}
 function onTarget(){
   const L = W.target = S.layers.find(l => l.id === +$('target').value);
   const needXY = !!L.geom && !W.src.hasGeom;
@@ -459,9 +580,18 @@ function onTarget(){
     $('parentCol').innerHTML = '<option value="">—</option>' + W.cols.map(c => `<option>${esc(c)}</option>`).join('');
     $('parentCol').value = W.cols.find(c => norm(c) === norm(P.idField)) || W.cols.find(c => dice(norm(c), norm(P.idField)) > 0.7) || '';
   }
-  W.map = store.lget(tplKey(L)) || autoMap(L, W.cols.filter(c => !L.parent || c !== $('parentCol').value));
+  W.map = autoMap(L, W.cols.filter(c => !L.parent || c !== $('parentCol').value));
+  if (W.parts?.[W.part]?.L) for (const [k, v] of Object.entries(ROUTE_DEFAULTS[L.name] || {})) if (!W.map[k] && L.fields.some(f => f.name === k)) W.map[k] = {value: v};
   W.vmaps = {};
   renderMap();
+  show('tplBox', false);
+  templatesFor(L).then(list => {
+    if (W.target !== L || !list.length) return;
+    W.tpls = list;
+    $('tplSel').innerHTML = '<option value="">Don’t use a template</option>' + list.map((t, i) => `<option value="${i}">${esc(t.Name)}${t.Consultant ? ' — ' + esc(t.Consultant) : ''} (${t.hit} of ${t.cols.length} columns match)</option>`).join('');
+    $('tplSel').value = '0';
+    W.autoMap = W.map; applyTemplate(list[0]); renderMap(); show('tplBox');
+  }).catch(e => console.warn('templates', e));
 }
 function renderMap(){
   const L = W.target;
@@ -528,10 +658,11 @@ async function buildPlan(){
     const proj = $('xySrs').value === 'EPSG:' + SR ? ok.map(i => ({type: 'Point', coordinates: [pts[i].x, pts[i].y]})) : await reprojectPoints(ok.map(i => pts[i]), $('xySrs').value);
     geoms = []; ok.forEach((i, k) => geoms[i] = proj[k]);
   } else if (L.geom && W.src.hasGeom && !W.src.hasCrs) {
-    W.raw = await toGeoJSON(W.src, ['-s_srs', $('geoSrs').value, '-t_srs', 'EPSG:' + SR]);
+    const all = await toGeoJSON(W.src, ['-s_srs', $('geoSrs').value, '-t_srs', 'EPSG:' + SR]);
+    W.raw = W.parts[W.part].idx.map(i => all[i]);
   }
   W.raw.forEach((ft, i) => {
-    const row = i + 1, attrs = {}, rec = {row, attrs, bad: false};
+    const row = W.rowNums[i], attrs = {}, rec = {row, attrs, bad: false};
     const note = (field, msgText) => (level, m) => { issues.push({row, level, field, msg: m || msgText}); if (level === 'error') rec.bad = true; };
     for (const f of L.fields) {
       const m = M[f.name]; if (!m) continue;
@@ -539,8 +670,16 @@ async function buildPlan(){
       if (v !== undefined) attrs[f.name] = v;
     }
     if (L.geom) {
-      const r = toEsri(geoms ? geoms[i] : ft.geometry, L);
+      const r = toEsri(geoms ? geoms[i] : ft.geometry, L, ft.properties);
       if (r.err) note('Location')('error', 'location ' + r.err); else { rec.geom = r.geom; if (r.warn) note('Location')('warning', r.warn); }
+      if (r.approx) addComment(r.approx);
+    }
+    const sc = W.parts[W.part].splitCol;
+    if (sc && ft.properties[sc] != null && String(ft.properties[sc]).trim()) addComment(String(ft.properties[sc]).trim());
+    function addComment(t){
+      const f = L.fields.find(f => f.name === 'Comments'); if (!f) return;
+      const c = [attrs.Comments, t].filter(Boolean).join('; ');
+      attrs.Comments = c.length > (f.length || 255) ? c.slice(0, f.length || 255) : c;
     }
     if (L.parent) rec.parentId = String(ft.properties[$('parentCol').value] ?? '').trim() || null;
     for (const f of L.fields) if (f.nullable === false && f.defaultValue == null && attrs[f.name] == null) note(f.alias || f.name)('error', 'is required');
@@ -685,6 +824,20 @@ function issuesCSV(issues){
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+async function saveTemplate(){
+  const name = $('tplName').value.trim();
+  if (!name) return msg('tplMsg', 'err', 'Give the template a name.');
+  const L = W.target, t = {map: W.map, vmaps: W.vmaps, parentCol: L.parent ? $('parentCol').value : null, xy: L.geom && !W.src.hasGeom ? {x: $('xCol').value, y: $('yCol').value, srs: $('xySrs').value} : null, tol: +$('tol').value};
+  const json = JSON.stringify(t);
+  if (json.length > 190000) return msg('tplMsg', 'err', 'This matching is too large to save as a template.');
+  try {
+    const r = await api(tplUrl + '/addFeatures', {features: [{attributes: {Name: name.slice(0, 100), Consultant: $('tplWho').value.trim().slice(0, 100) || null, TargetLayer: titleOf(L), TargetLayerId: L.id, Columns: JSON.stringify(W.cols).slice(0, 8000), Template: json, SavedBy: me.fullName || me.username}}]});
+    if (!r.addResults[0].success) throw new Error(r.addResults[0].error?.description || 'not saved');
+    TPL = null;
+    msg('tplMsg', 'ok', `Saved “${esc(name)}”. Files with similar columns from any town will use it automatically.`);
+  } catch (e) { msg('tplMsg', 'err', 'Could not save the template: ' + esc(e.message)); }
+}
+
 async function submit(){
   const p = W.plan, L = W.target, town = $('town').value;
   $('submit').disabled = true;
@@ -704,8 +857,9 @@ async function submit(){
     try { const a = await api(`${batchUrl}/${oid}/addAttachment`, fd); if (!a.addAttachmentResult?.success) throw new Error('attachment'); }
     catch (e) { await api(batchUrl + '/updateFeatures', {features: [{attributes: {OBJECTID: oid, Status: 'Failed'}}]}).catch(() => {}); throw new Error('The upload could not be saved. Please try again. (' + e.message + ')'); }
     await api(batchUrl + '/updateFeatures', {features: [{attributes: {OBJECTID: oid, Status: 'Pending'}}]});
-    msg('submitMsg', 'ok', `Submitted as batch <b>${esc(batchId)}</b>. It will be reviewed before it reaches the MS4 layer. <button class="btn secondary" id="again">Upload another file</button>`);
-    $('again').onclick = () => location.reload();
+    const next = W.parts[W.part + 1];
+    msg('submitMsg', 'ok', `Submitted as batch <b>${esc(batchId)}</b>. It will be reviewed before it reaches the MS4 layer. ` + (next ? `<button class="btn" id="nextPart">Next part: ${esc(titleOf(next.L))} (${next.idx.length} rows)</button>` : '<button class="btn secondary" id="again">Upload another file</button>'));
+    if (next) $('nextPart').onclick = () => { W.part++; startPart(); }; else $('again').onclick = () => location.reload();
     show('planOut', false);
   } catch (e) { msg('submitMsg', 'err', esc(e.message)); $('submit').disabled = false; }
 }
@@ -832,16 +986,20 @@ function wire(){
   drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); onFiles(e.dataTransfer.files); };
   $('to2').onclick = toStep2; $('target').onchange = onTarget;
+  $('splitCol').onchange = renderSplit; $('splitRows').onchange = splitSummary;
+  $('splitOn').onchange = () => { $('splitTable').hidden = !$('splitOn').checked; };
+  $('srcLayer').onchange = () => show('splitBox', false);
   $('mapRows').onchange = e => { if (e.target.dataset.col !== undefined) { W.map = readMap(); renderMap(); } };
   $('xCol').onchange = $('yCol').onchange = () => W.xy = {x: $('xCol').value, y: $('yCol').value};
-  $('saveTpl').onclick = () => { store.lset(tplKey(W.target), readMap()); msg('globalMsg', 'ok', 'Saved. Files with the same columns will be matched this way next time.'); setTimeout(() => msg('globalMsg', '', ''), 4000); };
+  $('tplSel').onchange = () => { const t = W.tpls[$('tplSel').value]; if (t) applyTemplate(t); else { W.map = W.autoMap; W.vmaps = {}; } renderMap(); };
+  $('saveTpl').onclick = saveTemplate;
   $('to3').onclick = toStep3; $('to4').onclick = toStep4; $('submit').onclick = submit;
   $('back1').onclick = () => step(1); $('back2').onclick = () => step(2); $('back3').onclick = () => step(3);
   $('dlIssues').onclick = () => issuesCSV(W.plan.issues);
   $('town').onchange = () => store.lset('ms4etl.town', $('town').value);
   $('tabUpload').onclick = () => tab('upload'); $('tabReview').onclick = () => tab('review');
   $('fStatus').onchange = listBatches; $('refreshB').onclick = listBatches;
-  $('btnSetup').onclick = async () => { $('btnSetup').disabled = true; try { batchUrl = await createBatchTable(); show('vSetup', false); ready(); } catch (e) { alertBox('Setup failed: ' + e.message); $('btnSetup').disabled = false; } };
+  $('btnSetup').onclick = async () => { $('btnSetup').disabled = true; try { batchUrl ||= await createTable(CONFIG.batchServiceName, BATCH_TABLE, false); tplUrl ||= await createTable(CONFIG.templateServiceName, TEMPLATE_TABLE, true); show('vSetup', false); ready(); } catch (e) { alertBox('Setup failed: ' + e.message); $('btnSetup').disabled = false; } };
 }
 function ready(){
   show('tabs'); $('tabReview').textContent = isApprover ? 'Review batches' : 'My uploads';
@@ -858,9 +1016,9 @@ async function start(){
     await loadSchema();
     $('who').innerHTML = `${esc(me.fullName || me.username)} <button id="btnOut">Sign out</button>`;
     $('btnOut').onclick = signOut;
-    batchUrl = await findBatchTable();
-    if (!batchUrl) {
-      if (isApprover) { $('setupName').textContent = CONFIG.batchServiceName; show('vSetup'); }
+    [batchUrl, tplUrl] = await Promise.all([findTable(CONFIG.batchServiceName), findTable(CONFIG.templateServiceName)]);
+    if (!batchUrl || !tplUrl) {
+      if (isApprover) { $('setupName').textContent = [!batchUrl && CONFIG.batchServiceName, !tplUrl && CONFIG.templateServiceName].filter(Boolean).join(' and '); show('vSetup'); }
       else msg('globalMsg', 'err', 'Uploads aren’t set up yet. Ask your MS4 administrator to sign in to this page once to finish setup.');
       return;
     }

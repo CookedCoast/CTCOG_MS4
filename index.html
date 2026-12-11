@@ -83,8 +83,8 @@ td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}
 
   <section id="vSetup" class="card" hidden>
     <h2>One-time setup</h2>
-    <p>The staging table that holds uploads for review doesn't exist yet. Create it now? It is a hosted table named <code id="setupName"></code>, owned by you and shared with the staff group. Staff can see only their own uploads.</p>
-    <button class="btn" id="btnSetup">Create staging table</button>
+    <p>Two hosted tables are needed: <code id="setupName"></code>. Create them now? Both are owned by you and shared with the staff group. In the staging table, staff see only their own uploads. Templates are readable by all staff, and only the person who saved one can change it.</p>
+    <button class="btn" id="btnSetup">Create the tables</button>
   </section>
 
   <section id="vUpload" hidden>
@@ -106,6 +106,14 @@ td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}
         <label for="srcLayer">Layer in this file</label>
         <select id="srcLayer"></select>
       </div>
+      <div id="splitBox" hidden>
+        <div class="msg info">This layer seems to hold more than one kind of asset. Its rows can be split into separate uploads, one per MS4 layer, each reviewed on its own. Check where each value goes.</div>
+        <label><input type="checkbox" id="splitOn" checked> Split rows into different MS4 layers</label>
+        <div id="splitTable">
+          <div class="row"><div><label for="splitCol">Column that says what each row is</label><select id="splitCol"></select></div><div class="muted" id="splitSum" style="padding-bottom:8px"></div></div>
+          <div class="scroll" style="max-height:340px;margin-top:8px"><table><thead><tr><th>Value</th><th>Rows</th><th>Load into</th></tr></thead><tbody id="splitRows"></tbody></table></div>
+        </div>
+      </div>
       <div class="actions"><button class="btn" id="to2" disabled>Next: match fields</button></div>
     </div>
 
@@ -115,6 +123,7 @@ td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}
         <div><label for="target">Load into</label><select id="target"></select></div>
         <div class="muted" id="targetWhy" style="padding-bottom:8px"></div>
       </div>
+      <div id="tplBox" class="msg info" hidden><label for="tplSel" style="margin-top:0">Using a saved template</label><select id="tplSel"></select></div>
       <div id="xyBox" hidden>
         <h3>Location columns</h3>
         <div class="row">
@@ -138,7 +147,7 @@ td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}
         <div><label><input type="checkbox" id="moveGeom"> Replace the location of matched assets</label></div>
       </div>
       <p class="muted">Records are matched first by ID. Blank values in your file never erase existing values.</p>
-      <div class="actions"><button class="btn secondary" id="back1">Back</button><button class="btn" id="to3">Next: match values</button><button class="btn secondary" id="saveTpl">Save this field matching</button></div>
+      <div class="actions"><button class="btn secondary" id="back1">Back</button><button class="btn" id="to3">Next: match values</button></div>
     </div>
 
     <div class="card" id="s3" hidden>
@@ -160,6 +169,12 @@ td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}
         <div id="updList"></div>
         <label for="note">Note for the reviewer (optional)</label>
         <textarea id="note" maxlength="480" placeholder="Where the data came from, what changed, anything the reviewer should know"></textarea>
+        <details style="margin-top:12px"><summary>Save this matching as a template for other towns</summary>
+          <div class="row"><div><label for="tplName">Template name</label><input type="text" id="tplName" maxlength="100" placeholder="e.g. Tighe &amp; Bond outfall survey"></div>
+          <div><label for="tplWho">Consultant or source (optional)</label><input type="text" id="tplWho" maxlength="100"></div>
+          <button class="btn secondary" id="saveTpl">Save template</button></div>
+          <p class="muted">Saves the field matches, value translations and location settings. Anyone uploading a file with similar columns into the same layer will get it automatically.</p><div id="tplMsg"></div>
+        </details>
         <div class="actions"><button class="btn secondary" id="back3">Back</button><button class="btn" id="submit">Submit for review</button><button class="btn secondary" id="dlIssues">Download problems (CSV)</button></div>
       </div>
       <div id="submitMsg"></div>
